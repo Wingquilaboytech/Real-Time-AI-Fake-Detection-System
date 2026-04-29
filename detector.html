@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthLens — AI Content Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b12;
+      --surface: #12141f;
+      --surface-2: #1a1d2e;
+      --border: rgba(255,255,255,0.08);
+      --accent: #6c63ff;
+      --accent-2: #a78bfa;
+      --ai-red: #ff4d6d;
+      --human-green: #2ecc8e;
+      --uncertain-amber: #f5a623;
+      --text: #e8eaf0;
+      --text-muted: #7b7f9e;
+      --glow: rgba(108,99,255,0.3);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Noise texture overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ─── Animated background orbs ─── */
+    .bg-orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(120px); opacity: 0.12; pointer-events: none; z-index: 0;
+      animation: orb-float 20s ease-in-out infinite alternate;
+    }
+    .bg-orb-1 { width: 600px; height: 600px; background: #6c63ff; top: -200px; left: -150px; }
+    .bg-orb-2 { width: 500px; height: 500px; background: #a78bfa; bottom: -100px; right: -100px; animation-delay: -5s; }
+    .bg-orb-3 { width: 300px; height: 300px; background: #ff4d6d; top: 50%; left: 60%; animation-delay: -10s; }
+
+    @keyframes orb-float {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 60px) scale(1.1); }
+    }
+
+    /* ─── Layout ─── */
+    .wrapper {
+      position: relative; z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    /* ─── Header ─── */
+    .site-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0 48px;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 20px;
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    .logo-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff 0%, var(--accent-2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .header-nav { display: flex; gap: 10px; }
+
+    .header-nav a {
+      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.5px;
+      color: var(--text-muted); text-decoration: none;
+      padding: 8px 16px; border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all .2s;
+    }
+    .header-nav a:hover { color: var(--text); border-color: var(--accent); background: rgba(108,99,255,0.08); }
+
+    /* ─── Hero ─── */
+    .hero {
+      text-align: center;
+      padding: 0 0 52px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 18px;
+      opacity: 0; animation: fade-up .6s .1s forwards;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 700; line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 18px;
+      opacity: 0; animation: fade-up .6s .2s forwards;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--ai-red));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem; color: var(--text-muted); max-width: 560px; margin: 0 auto 38px;
+      line-height: 1.7;
+      opacity: 0; animation: fade-up .6s .3s forwards;
+    }
+
+    /* ─── Capability pills ─── */
+    .caps {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      opacity: 0; animation: fade-up .6s .4s forwards;
+    }
+
+    .cap-pill {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 15px; border-radius: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      transition: all .2s;
+    }
+    .cap-pill:hover { border-color: var(--accent); color: var(--text); }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Detector card ─── */
+    .detector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+      animation: fade-up .7s .5s both;
+    }
+
+    /* ─── Tabs ─── */
+    .tab-strip {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 8px 0;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 10px;
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--text-muted);
+      background: none; border: none; cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-2);
+      background: rgba(108,99,255,0.07);
+      border-bottom-color: var(--accent-2);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.03); }
+
+    /* ─── Upload zone ─── */
+    .card-body { padding: 32px 36px 36px; }
+
+    .mode-panel { display: none; }
+    .mode-panel.active { display: block; }
+
+    .drop-zone {
+      border: 2px dashed rgba(108,99,255,0.4);
+      border-radius: 14px;
+      padding: 52px 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      background: rgba(108,99,255,0.03);
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(108,99,255,0.08);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+
+    .drop-icon { font-size: 3rem; margin-bottom: 14px; line-height: 1; }
+
+    .drop-title {
+      font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text);
+    }
+
+    .drop-sub {
+      font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;
+    }
+
+    .format-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-top: 18px;
+    }
+
+    .format-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(167,139,250,0.12);
+      color: var(--accent-2);
+      border: 1px solid rgba(167,139,250,0.2);
+    }
+
+    /* ─── Text input ─── */
+    .text-area-wrap { position: relative; }
+
+    textarea {
+      width: 100%; min-height: 200px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem; line-height: 1.7;
+      padding: 18px 20px;
+      resize: vertical;
+      transition: border-color .2s;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--text-muted); }
+
+    .char-count {
+      position: absolute; bottom: 12px; right: 16px;
+      font-size: 0.75rem; color: var(--text-muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ─── CTA button ─── */
+    .analyze-btn {
+      width: 100%; margin-top: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white; border: none; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.5px;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: all .25s;
+      box-shadow: 0 8px 30px var(--glow);
+    }
+    .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px var(--glow); }
+    .analyze-btn:active { transform: translateY(0); }
+    .analyze-btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .analyze-btn:hover::after { transform: translateX(100%); }
+
+    /* ─── Loading state ─── */
+    .loading-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(10,11,18,0.85);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 20px;
+    }
+    .loading-overlay.active { display: flex; }
+
+    .scan-ring {
+      width: 80px; height: 80px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem; color: var(--accent-2);
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+      100% { content: ''; }
+    }
+
+    /* ─── Result section ─── */
+    .result-section {
+      margin-top: 36px;
+      animation: fade-up .5s both;
+    }
+
+    .result-verdict {
+      display: flex; align-items: center; gap: 20px;
+      padding: 28px 32px;
+      border-radius: 16px;
+      border: 1px solid;
+      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+
+    .result-verdict::before {
+      content: '';
+      position: absolute; inset: 0;
+      opacity: 0.06;
+    }
+
+    .result-verdict.artificial {
+      border-color: rgba(255,77,109,0.5);
+      background: rgba(255,77,109,0.06);
+    }
+    .result-verdict.artificial::before { background: var(--ai-red); }
+
+    .result-verdict.real {
+      border-color: rgba(46,204,142,0.4);
+      background: rgba(46,204,142,0.05);
+    }
+    .result-verdict.real::before { background: var(--human-green); }
+
+    .result-verdict.uncertain {
+      border-color: rgba(245,166,35,0.4);
+      background: rgba(245,166,35,0.05);
+    }
+    .result-verdict.uncertain::before { background: var(--uncertain-amber); }
+
+    .verdict-emoji { font-size: 2.8rem; flex-shrink: 0; }
+
+    .verdict-text h2 {
+      font-size: 1.5rem; font-weight: 700; margin-bottom: 4px;
+    }
+    .verdict-text p { font-size: 0.9rem; color: var(--text-muted); }
+
+    .verdict-score {
+      margin-left: auto; text-align: right; flex-shrink: 0;
+    }
+
+    .score-ring-wrap {
+      position: relative; width: 90px; height: 90px;
+    }
+
+    .score-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 90px; height: 90px;
+    }
+
+    .score-ring-wrap .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 6; }
+    .score-ring-wrap .ring-fg { fill: none; stroke-width: 6; stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease; }
+
+    .score-number {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+
+    .score-pct {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem; font-weight: 700; line-height: 1;
+    }
+    .score-label { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── Meta grid ─── */
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .meta-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+
+    .meta-label {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 0.92rem; font-weight: 600; color: var(--text);
+      word-break: break-word;
+    }
+    .meta-value.mono { font-family: 'Space Mono', monospace; font-size: 0.78rem; }
+
+    /* ─── Action buttons row ─── */
+    .actions {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+
+    .action-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 11px 18px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all .2s;
+    }
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: rgba(108,99,255,0.1);
+      color: var(--accent-2);
+    }
+    .action-btn.primary {
+      background: rgba(108,99,255,0.15);
+      border-color: rgba(108,99,255,0.4);
+      color: var(--accent-2);
+    }
+    .action-btn.primary:hover { background: rgba(108,99,255,0.25); }
+
+    /* ─── Annotated document display ─── */
+    .annotation-box {
+      border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .annotation-header {
+      background: var(--surface-2);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .annotation-legend {
+      display: flex; gap: 20px; padding: 12px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+    }
+    .dot-ai { background: rgba(255,77,109,0.5); border: 1.5px solid var(--ai-red); }
+    .dot-unc { background: rgba(245,166,35,0.4); border: 1.5px dashed var(--uncertain-amber); }
+    .dot-ok { background: rgba(46,204,142,0.3); border: 1.5px solid var(--human-green); }
+
+    .annotation-content {
+      padding: 24px;
+      max-height: 500px; overflow-y: auto;
+      font-size: 0.92rem; line-height: 1.85;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .annotation-content::-webkit-scrollbar { width: 6px; }
+    .annotation-content::-webkit-scrollbar-track { background: transparent; }
+    .annotation-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Inline sentence highlights */
+    .annotation-content .ai-sentence {
+      background: rgba(255,77,109,0.18);
+      border-bottom: 2px solid var(--ai-red);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .annotation-content .unc-sentence {
+      background: rgba(245,166,35,0.18);
+      border-bottom: 2px dashed var(--uncertain-amber);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .annotation-content .ok-sentence {
+      background: rgba(46,204,142,0.1);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    /* Source section */
+    .source-section {
+      border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .section-head {
+      background: var(--surface-2);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .source-card {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .source-card:last-child { border-bottom: none; }
+
+    .source-engine-badge {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 3px 9px; border-radius: 6px;
+      background: rgba(108,99,255,0.15);
+      color: var(--accent-2);
+      white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+    }
+
+    .source-info { flex: 1; min-width: 0; }
+    .source-title { font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+    .source-url {
+      font-size: 0.8rem; color: #60a5fa;
+      word-break: break-all; text-decoration: none;
+    }
+    .source-url:hover { text-decoration: underline; }
+    .source-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-style: italic; }
+
+    .conf-badge {
+      font-size: 0.68rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .conf-high { background: rgba(255,77,109,0.15); color: var(--ai-red); }
+    .conf-medium { background: rgba(245,166,35,0.15); color: var(--uncertain-amber); }
+    .conf-low { background: rgba(46,204,142,0.15); color: var(--human-green); }
+
+    /* Line sources */
+    .line-source-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .line-source-item:last-child { border-bottom: none; }
+
+    .line-meta {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .line-tag {
+      font-size: 0.68rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+      background: rgba(108,99,255,0.15); color: var(--accent-2);
+    }
+
+    .platform-tag {
+      font-size: 0.68rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+      background: rgba(255,77,109,0.15); color: var(--ai-red);
+    }
+
+    .platform-tag.unknown { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+
+    .line-text-block {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem; line-height: 1.6;
+      padding: 12px 14px; border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .line-source-links { display: flex; flex-direction: column; gap: 6px; }
+
+    .line-src-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.8rem;
+    }
+    .lsr-engine {
+      font-size: 0.68rem; font-weight: 700; color: var(--accent-2);
+      text-transform: uppercase; flex-shrink: 0; margin-top: 1px;
+    }
+    .lsr-url { color: #60a5fa; word-break: break-all; text-decoration: none; }
+    .lsr-url:hover { text-decoration: underline; }
+    .lsr-note { color: var(--text-muted); font-style: italic; font-size: 0.75rem; }
+
+    /* ─── Error display ─── */
+    .error-box {
+      background: rgba(255,77,109,0.08);
+      border: 1px solid rgba(255,77,109,0.3);
+      border-radius: 12px; padding: 18px 22px;
+      color: var(--ai-red); font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+
+    /* ─── Stats strip ─── */
+    .stats-strip {
+      display: flex; gap: 1px;
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 52px;
+    }
+
+    .stat {
+      flex: 1; padding: 18px 20px; text-align: center;
+      background: var(--surface);
+    }
+
+    .stat-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.6rem; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .stat-desc { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 640px) {
+      .card-body { padding: 22px 18px; }
+      .result-verdict { flex-direction: column; }
+      .verdict-score { margin-left: 0; }
+      .tab-btn span.label { display: none; }
+      .header-nav { display: none; }
+      .stats-strip { flex-direction: column; }
+    }
+
+    /* ─── Utility ─── */
+    .separator { height: 1px; background: var(--border); margin: 0 0 24px; }
+    .mt-2 { margin-top: 8px; }
+    .section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="scan-ring"></div>
+    <div class="loading-text loading-dots" id="loadingMsg">Scanning content</div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- Site header -->
+    <header class="site-header">
+      <div class="logo">
+        <div class="logo-icon">🔬</div>
+        <span class="logo-name">TruthLens</span>
+      </div>
+      <nav class="header-nav">
+        <a href="/records">📊 Records</a>
+        <a href="/source" style="border-color:rgba(108,99,255,0.3)">🌐 Source Finder</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">Universal AI Content Detector</div>
+      <h1>Is this content<br><span>real or AI-made?</span></h1>
+      <p class="hero-sub">
+        Upload any document, image, video, or audio — TruthLens detects which AI model
+        generated it, highlights suspicious regions, and traces it to its online source.
+      </p>
+      <div class="caps">
+        <div class="cap-pill">📄 PDF / DOCX / TXT / PPTX</div>
+        <div class="cap-pill">🖼️ Images</div>
+        <div class="cap-pill">🎬 Videos</div>
+        <div class="cap-pill">🔊 Audio</div>
+        <div class="cap-pill">💬 Raw Text</div>
+        <div class="cap-pill">🌐 Source Tracing</div>
+      </div>
+    </section>
+
+    <!-- ─────────────────── Detector card ─────────────────── -->
+    <div class="detector-card">
+
+      <div class="tab-strip">
+        <button class="tab-btn active" data-mode="file" onclick="switchMode('file')">
+          📁 <span class="label">Upload File</span>
+        </button>
+        <button class="tab-btn" data-mode="text" onclick="switchMode('text')">
+          💬 <span class="label">Paste Text</span>
+        </button>
+      </div>
+
+      <div class="card-body">
+
+        <!-- ─── File mode ─── -->
+        <div class="mode-panel active" id="panelFile">
+          <form id="fileForm" method="POST" action="/" enctype="multipart/form-data" onsubmit="startLoading(this, 'file')">
+            <input type="hidden" name="content_type" value="file">
+
+            <div class="drop-zone" id="dropZone">
+              <input type="file" name="file" id="fileInput" accept="*/*" onchange="onFileChosen(this)">
+              <div class="drop-icon" id="dropIcon">📂</div>
+              <div class="drop-title" id="dropTitle">Drop your file here or click to browse</div>
+              <div class="drop-sub" id="dropSub">Drag & drop any supported file — up to 64 MB</div>
+              <div class="format-badges">
+                <span class="format-badge">PDF</span>
+                <span class="format-badge">DOCX</span>
+                <span class="format-badge">PPTX</span>
+                <span class="format-badge">TXT</span>
+                <span class="format-badge">JPG</span>
+                <span class="format-badge">PNG</span>
+                <span class="format-badge">WEBP</span>
+                <span class="format-badge">MP4</span>
+                <span class="format-badge">MOV</span>
+                <span class="format-badge">AVI</span>
+                <span class="format-badge">MP3</span>
+                <span class="format-badge">WAV</span>
+              </div>
+            </div>
+
+            <button type="submit" class="analyze-btn">
+              🔬 Analyze File
+            </button>
+          </form>
+        </div>
+
+        <!-- ─── Text mode ─── -->
+        <div class="mode-panel" id="panelText">
+          <form method="POST" action="/" onsubmit="startLoading(this, 'text')">
+            <input type="hidden" name="content_type" value="text">
+            <div class="text-area-wrap">
+              <textarea
+                name="text_content"
+                placeholder="Paste article, essay, email, or any text here to analyze for AI authorship..."
+                oninput="updateCharCount(this)"
+              >{{ request.form.get('text_content', '') if request.form.get('content_type') == 'text' else '' }}</textarea>
+              <span class="char-count" id="charCount">0 chars</span>
+            </div>
+            <button type="submit" class="analyze-btn">
+              🔍 Analyze Text
+            </button>
+          </form>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             RESULTS (rendered by Flask/Jinja)
+             ══════════════════════════════════════════ -->
+
+        {% if error %}
+        <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        {% if label %}
+        <div class="result-section" id="resultSection">
+
+          <!-- Verdict banner -->
+          <div class="result-verdict {{ category }}">
+            <div class="verdict-emoji">
+              {% if category == 'artificial' %}🤖
+              {% elif category == 'real' %}✅
+              {% else %}⚠️{% endif %}
+            </div>
+            <div class="verdict-text">
+              <h2>
+                {% if category == 'artificial' %}AI-Generated Content Detected
+                {% elif category == 'real' %}Likely Human-Authored
+                {% else %}Uncertain — Mixed Signals{% endif %}
+              </h2>
+              <p>
+                {% if category == 'artificial' %}This content shows strong patterns consistent with AI generation.
+                {% elif category == 'real' %}This content appears to be authentically human-created.
+                {% else %}The content shows some AI-like patterns but is not conclusive.{% endif %}
+              </p>
+            </div>
+            <div class="verdict-score">
+              <div class="score-ring-wrap">
+                <svg viewBox="0 0 90 90">
+                  <circle class="ring-bg" cx="45" cy="45" r="36"/>
+                  <circle class="ring-fg" cx="45" cy="45" r="36"
+                    stroke="{% if category == 'artificial' %}#ff4d6d{% elif category == 'real' %}#2ecc8e{% else %}#f5a623{% endif %}"
+                    stroke-dasharray="{{ [2*3.14159*36*(percent/100), 0]|join(' ') }}"
+                    stroke-dashoffset="0"/>
+                </svg>
+                <div class="score-number">
+                  <span class="score-pct" style="color:{% if category == 'artificial' %}var(--ai-red){% elif category == 'real' %}var(--human-green){% else %}var(--uncertain-amber){% endif %}">
+                    {{ percent }}%
+                  </span>
+                  <span class="score-label">AI Score</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meta grid -->
+          <div class="meta-grid">
+            <div class="meta-card">
+              <div class="meta-label">📄 File / Input</div>
+              <div class="meta-value">{{ filename }}</div>
+            </div>
+            <div class="meta-card">
+              <div class="meta-label">🏷️ Content Type</div>
+              <div class="meta-value">{{ content_type | title }}</div>
+            </div>
+            <div class="meta-card">
+              <div class="meta-label">🤖 Detection Model</div>
+              <div class="meta-value" style="font-size:0.78rem">{{ analysis_model }}</div>
+            </div>
+            {% if source_result and source_result.ai_model %}
+            <div class="meta-card">
+              <div class="meta-label">🧠 AI Creator Model</div>
+              <div class="meta-value" style="color:var(--ai-red)">{{ source_result.ai_model }}</div>
+            </div>
+            {% endif %}
+            {% if source_result and source_result.hash %}
+            <div class="meta-card">
+              <div class="meta-label">🔑 SHA-256 Hash</div>
+              <div class="meta-value mono">{{ source_result.hash[:16] }}…</div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Action buttons -->
+          <div class="actions">
+            {% if saved_filename %}
+            <form method="POST" action="/annotate_saved" style="display:inline">
+              <input type="hidden" name="saved_filename" value="{{ saved_filename }}">
+              <button type="submit" class="action-btn primary">
+                🔍 Highlight AI Regions
+              </button>
+            </form>
+            <form method="POST" action="/source_saved" style="display:inline">
+              <input type="hidden" name="saved_filename" value="{{ saved_filename }}">
+              <button type="submit" class="action-btn">
+                🌐 Find Online Source
+              </button>
+            </form>
+            <form method="POST" action="/map" style="display:inline">
+              <input type="hidden" name="saved_filename" value="{{ saved_filename }}">
+              <button type="submit" class="action-btn">
+                🌍 View Source Map
+              </button>
+            </form>
+            {% endif %}
+            <a href="/records" class="action-btn">📊 View All Records</a>
+          </div>
+
+          <!-- Annotated document (inline, for txt) -->
+          {% if annotated_html %}
+          <div class="annotation-box">
+            <div class="annotation-header">🔍 Sentence-Level AI Annotation</div>
+            <div class="annotation-legend">
+              <div class="legend-dot"><div class="dot dot-ai"></div> AI-Generated (≥55%)</div>
+              <div class="legend-dot"><div class="dot dot-unc"></div> Uncertain (35–55%)</div>
+              <div class="legend-dot"><div class="dot dot-ok"></div> Likely Human (&lt;35%)</div>
+            </div>
+            <div class="annotation-content">{{ annotated_html | safe }}</div>
+          </div>
+          {% endif %}
+
+          <!-- Source results -->
+          {% if source_result %}
+            {% if source_result.sources %}
+            <div class="source-section">
+              <div class="section-head">📌 Online Source Matches ({{ source_result.sources | length }})</div>
+              {% for src in source_result.sources %}
+              <div class="source-card">
+                <div class="source-engine-badge">{{ src.engine }}</div>
+                <div class="source-info">
+                  {% if src.title %}<div class="source-title">{{ src.title }}</div>{% endif %}
+                  {% if src.url %}
+                  <a class="source-url" href="{{ src.url }}" target="_blank" rel="noopener">{{ src.url }}</a>
+                  {% endif %}
+                  {% if src.note %}<div class="source-note">{{ src.note }}</div>{% endif %}
+                </div>
+                {% if src.confidence %}
+                <div class="conf-badge conf-{{ src.confidence }}">{{ src.confidence }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if source_result.line_sources %}
+            <div class="source-section">
+              <div class="section-head">🔎 Line-by-Line Origin Detection ({{ source_result.line_sources | length }} segments)</div>
+              {% for item in source_result.line_sources %}
+              <div class="line-source-item">
+                <div class="line-meta">
+                  {% if item.page_number %}<span class="line-tag">Page {{ item.page_number }}</span>{% endif %}
+                  {% if item.line_index %}<span class="line-tag">Line {{ item.line_index }}</span>{% else %}<span class="line-tag">Sentence</span>{% endif %}
+                  {% if item.platform and item.platform != 'Unknown' %}
+                  <span class="platform-tag">🤖 {{ item.platform }}</span>
+                  {% else %}
+                  <span class="platform-tag unknown">Origin Unknown</span>
+                  {% endif %}
+                </div>
+                <div class="line-text-block">{{ item.line_text }}</div>
+                {% if item.sources %}
+                <div class="line-source-links">
+                  {% for src in item.sources %}
+                  <div class="line-src-row">
+                    <span class="lsr-engine">{{ src.engine }}</span>
+                    {% if src.url %}
+                    <a class="lsr-url" href="{{ src.url }}" target="_blank" rel="noopener">{{ src.url }}</a>
+                    {% endif %}
+                    {% if src.note %}<span class="lsr-note">— {{ src.note }}</span>{% endif %}
+                  </div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% endif %}
+
+        </div>
+        {% endif %}
+        <!-- END RESULTS -->
+
+      </div><!-- /card-body -->
+    </div><!-- /detector-card -->
+
+    <!-- Stats strip -->
+    <div class="stats-strip" style="margin-top:48px">
+      <div class="stat">
+        <div class="stat-num">12+</div>
+        <div class="stat-desc">Formats Supported</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-desc">Detection Engines</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">13+</div>
+        <div class="stat-desc">AI Models Identified</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4</div>
+        <div class="stat-desc">Search Engines Used</div>
+      </div>
+    </div>
+
+  </div><!-- /wrapper -->
+
+  <script>
+    // Mode switching
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active');
+      document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+    }
+
+    // Char count
+    function updateCharCount(ta) {
+      document.getElementById('charCount').textContent = ta.value.length.toLocaleString() + ' chars';
+    }
+
+    // File chosen feedback
+    function onFileChosen(input) {
+      if (!input.files.length) return;
+      const f = input.files[0];
+      document.getElementById('dropIcon').textContent = getFileEmoji(f.name);
+      document.getElementById('dropTitle').textContent = f.name;
+      document.getElementById('dropSub').textContent = formatBytes(f.size);
+    }
+
+    function getFileEmoji(name) {
+      const ext = name.split('.').pop().toLowerCase();
+      const map = { pdf:'📄', docx:'📝', doc:'📝', pptx:'📊', ppt:'📊', txt:'📃',
+                    jpg:'🖼️', jpeg:'🖼️', png:'🖼️', webp:'🖼️', gif:'🖼️',
+                    mp4:'🎬', mov:'🎬', avi:'🎬', mkv:'🎬',
+                    mp3:'🔊', wav:'🔊', flac:'🔊', m4a:'🔊' };
+      return map[ext] || '📁';
+    }
+
+    function formatBytes(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+      return (b/1024/1024).toFixed(1) + ' MB';
+    }
+
+    // Drag & drop
+    const dz = document.getElementById('dropZone');
+    if (dz) {
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault(); dz.classList.remove('drag-over');
+        const fi = document.getElementById('fileInput');
+        if (fi && e.dataTransfer.files.length) { fi.files = e.dataTransfer.files; onFileChosen(fi); }
+      });
+    }
+
+    // Loading overlay with contextual messages
+    const fileMessages = [
+      'Uploading your file…',
+      'Extracting content…',
+      'Running AI detection…',
+      'Scoring sentences…',
+      'Tracing online sources…',
+      'Compiling results…'
+    ];
+    const textMessages = [
+      'Processing text…',
+      'Analyzing sentence patterns…',
+      'Comparing to AI models…',
+      'Scoring content…'
+    ];
+
+    function startLoading(form, type) {
+      const msgs = type === 'text' ? textMessages : fileMessages;
+      const overlay = document.getElementById('loadingOverlay');
+      const msgEl = document.getElementById('loadingMsg');
+      overlay.classList.add('active');
+      let i = 0;
+      msgEl.textContent = msgs[i];
+      setInterval(() => { i = (i+1) % msgs.length; msgEl.textContent = msgs[i]; }, 2500);
+    }
+
+    // Scroll to result if present
+    const rs = document.getElementById('resultSection');
+    if (rs) setTimeout(() => rs.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+
+    // Init char count if text was pre-filled
+    const ta = document.querySelector('textarea[name="text_content"]');
+    if (ta && ta.value) updateCharCount(ta);
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Source Finder — TruthLens</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0a0b12; --surface:#12141f; --surface-2:#1a1d2e;
+      --border:rgba(255,255,255,0.08);
+      --accent:#6c63ff; --accent-2:#a78bfa;
+      --ai-red:#ff4d6d; --human-green:#2ecc8e; --uncertain-amber:#f5a623;
+      --text:#e8eaf0; --text-muted:#7b7f9e;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0 24px 60px;}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.5;}
+    .wrapper{position:relative;z-index:1;max-width:1000px;margin:0 auto;}
+
+    .site-header{display:flex;align-items:center;justify-content:space-between;padding:28px 0 40px;}
+    .logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+    .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:10px;display:grid;place-items:center;font-size:20px;}
+    .logo-name{font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .header-nav a{font-size:0.82rem;font-weight:600;color:var(--text-muted);text-decoration:none;padding:8px 16px;border-radius:8px;border:1px solid var(--border);transition:all .2s;margin-left:8px;}
+    .header-nav a:hover{color:var(--text);border-color:var(--accent);}
+
+    .page-title{font-size:2rem;font-weight:700;margin-bottom:6px;}
+    .page-sub{color:var(--text-muted);margin-bottom:28px;}
+
+    /* File meta card */
+    .meta-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;}
+    .meta-item{}
+    .meta-lbl{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px;}
+    .meta-val{font-size:0.88rem;font-weight:600;word-break:break-word;}
+    .meta-val.mono{font-family:'Space Mono',monospace;font-size:0.76rem;}
+
+    /* Verdict */
+    .verdict{display:flex;align-items:flex-start;gap:16px;padding:22px 26px;border-radius:14px;border:1px solid;margin-bottom:28px;}
+    .verdict.found{border-color:rgba(245,166,35,0.5);background:rgba(245,166,35,0.06);}
+    .verdict.not-found{border-color:rgba(46,204,142,0.4);background:rgba(46,204,142,0.05);}
+    .v-icon{font-size:2.2rem;flex-shrink:0;margin-top:2px;}
+    .v-title{font-weight:700;font-size:1.05rem;margin-bottom:4px;}
+    .v-msg{font-size:0.88rem;color:var(--text-muted);line-height:1.6;}
+
+    /* Sections */
+    .section{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:22px;}
+    .section-head{background:var(--surface-2);padding:14px 22px;border-bottom:1px solid var(--border);font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);display:flex;align-items:center;gap:8px;}
+
+    .src-card{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:14px;}
+    .src-card:last-child{border-bottom:none;}
+    .src-thumb{width:72px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0;border:1px solid var(--border);}
+    .src-body{flex:1;min-width:0;}
+    .src-engine-tag{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--accent-2);margin-bottom:5px;}
+    .src-title{font-weight:600;font-size:0.9rem;margin-bottom:5px;}
+    .src-url{font-size:0.8rem;color:#60a5fa;word-break:break-all;text-decoration:none;}
+    .src-url:hover{text-decoration:underline;}
+    .src-note{font-size:0.76rem;color:var(--text-muted);margin-top:5px;font-style:italic;}
+    .conf-chip{font-size:0.66rem;font-weight:700;padding:3px 9px;border-radius:6px;flex-shrink:0;}
+    .conf-chip.high{background:rgba(255,77,109,0.12);color:var(--ai-red);}
+    .conf-chip.medium{background:rgba(245,166,35,0.12);color:var(--uncertain-amber);}
+    .conf-chip.low{background:rgba(46,204,142,0.12);color:var(--human-green);}
+
+    /* Line sources */
+    .line-item{padding:18px 22px;border-bottom:1px solid var(--border);}
+    .line-item:last-child{border-bottom:none;}
+    .line-tags{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+    .ltag{font-size:0.68rem;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(108,99,255,0.15);color:var(--accent-2);}
+    .ptag{font-size:0.68rem;font-weight:700;padding:3px 10px;border-radius:100px;background:rgba(255,77,109,0.15);color:var(--ai-red);}
+    .ptag.unknown{background:rgba(255,255,255,0.06);color:var(--text-muted);}
+    .line-txt{font-family:'Space Mono',monospace;font-size:0.76rem;line-height:1.65;padding:12px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);word-break:break-word;margin-bottom:10px;}
+    .line-srcs{display:flex;flex-direction:column;gap:7px;}
+    .lsrc-row{display:flex;align-items:flex-start;gap:10px;font-size:0.8rem;}
+    .lsrc-eng{font-size:0.67rem;font-weight:700;color:var(--accent-2);text-transform:uppercase;flex-shrink:0;margin-top:1px;}
+    .lsrc-url{color:#60a5fa;word-break:break-all;text-decoration:none;}
+    .lsrc-url:hover{text-decoration:underline;}
+    .lsrc-note{color:var(--text-muted);font-style:italic;font-size:0.74rem;}
+
+    /* Upload again */
+    .upload-again{border:2px dashed rgba(108,99,255,0.35);border-radius:14px;padding:36px;text-align:center;background:rgba(108,99,255,0.03);margin-top:28px;}
+    .upload-again h3{margin-bottom:16px;font-size:1rem;color:var(--text-muted);}
+    .upload-again input[type=file]{margin-bottom:14px;color:var(--text-muted);}
+    .upload-again button{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;border:none;padding:12px 28px;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;}
+
+    @media(max-width:640px){.header-nav{display:none;}.meta-card{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="site-header">
+      <a class="logo" href="/"><div class="logo-icon">🔬</div><span class="logo-name">TruthLens</span></a>
+      <nav class="header-nav">
+        <a href="/">← Detector</a>
+        <a href="/records">📊 Records</a>
+      </nav>
+    </header>
+
+    <h1 class="page-title">🌐 Source Finder</h1>
+    <p class="page-sub">Tracing the original online location of this file.</p>
+
+    {% if filename %}
+    <div class="meta-card">
+      <div class="meta-item">
+        <div class="meta-lbl">📄 File</div>
+        <div class="meta-val">{{ filename }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-lbl">🔑 SHA-256</div>
+        <div class="meta-val mono">{{ result.hash[:20] if result.hash else 'N/A' }}…</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-lbl">🔎 Strategy</div>
+        <div class="meta-val">{{ result.strategy.replace('_',' ').title() if result.strategy else 'N/A' }}</div>
+      </div>
+      {% if result.ai_model %}
+      <div class="meta-item">
+        <div class="meta-lbl">🧠 Detected AI Model</div>
+        <div class="meta-val" style="color:var(--ai-red)">{{ result.ai_model }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if result.found %}
+    <div class="verdict found">
+      <div class="v-icon">⚠️</div>
+      <div>
+        <div class="v-title" style="color:var(--uncertain-amber)">Online Match(es) Found</div>
+        <div class="v-msg">{{ result.message }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="verdict not-found">
+      <div class="v-icon">✅</div>
+      <div>
+        <div class="v-title" style="color:var(--human-green)">No Exact Online Match Found</div>
+        <div class="v-msg">{{ result.message }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if result.sources %}
+    <div class="section">
+      <div class="section-head">📌 Online Sources ({{ result.sources | length }} found)</div>
+      {% for src in result.sources %}
+      <div class="src-card">
+        {% if src.thumbnail %}<img class="src-thumb" src="{{ src.thumbnail }}" alt="" onerror="this.style.display='none'">{% endif %}
+        <div class="src-body">
+          <div class="src-engine-tag">{{ src.engine }}</div>
+          {% if src.title %}<div class="src-title">{{ src.title }}</div>{% endif %}
+          {% if src.url %}<a class="src-url" href="{{ src.url }}" target="_blank" rel="noopener">{{ src.url }}</a>{% endif %}
+          {% if src.note %}<div class="src-note">ℹ️ {{ src.note }}</div>{% endif %}
+        </div>
+        {% if src.confidence %}<span class="conf-chip {{ src.confidence }}">{{ src.confidence }}</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% elif not result.line_sources %}
+    <div class="section"><div style="padding:40px;text-align:center;color:var(--text-muted);">🔍 No online sources identified for this file.</div></div>
+    {% endif %}
+
+    {% if result.line_sources %}
+    <div class="section">
+      <div class="section-head">🔎 Line-by-Line Origin ({{ result.line_sources | length }} segment(s))</div>
+      {% for item in result.line_sources %}
+      <div class="line-item">
+        <div class="line-tags">
+          {% if item.page_number %}<span class="ltag">Page {{ item.page_number }}</span>{% endif %}
+          {% if item.line_index %}<span class="ltag">Line {{ item.line_index }}</span>{% else %}<span class="ltag">Sentence</span>{% endif %}
+          {% if item.platform and item.platform != 'Unknown' %}
+          <span class="ptag">🤖 {{ item.platform }}</span>
+          {% else %}
+          <span class="ptag unknown">Origin Unknown</span>
+          {% endif %}
+        </div>
+        <div class="line-txt">{{ item.line_text }}</div>
+        {% if item.sources %}
+        <div class="line-srcs">
+          {% for src in item.sources %}
+          <div class="lsrc-row">
+            <span class="lsrc-eng">{{ src.engine }}</span>
+            {% if src.url %}<a class="lsrc-url" href="{{ src.url }}" target="_blank" rel="noopener">{{ src.url }}</a>{% endif %}
+            {% if src.note %}<span class="lsrc-note">— {{ src.note }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if filename %}
+    <form method="POST" action="/map" style="display:inline">
+      <input type="hidden" name="saved_filename" value="{{ filename }}">
+      <button type="submit" style="background:linear-gradient(135deg,#28a745,#20c997);color:white;border:none;padding:11px 22px;border-radius:10px;font-weight:700;cursor:pointer;margin-bottom:24px;">
+        🌍 View Source Map
+      </button>
+    </form>
+    {% endif %}
+
+    {% endif %}{# /if filename #}
+
+    <div class="upload-again">
+      <h3>🔎 Search Another File</h3>
+      <form method="POST" action="/source" enctype="multipart/form-data">
+        <input type="file" name="file" required><br>
+        <button type="submit">Find Source</button>
+      </form>
+    </div>
+
+    <div style="text-align:center;padding:28px;color:var(--text-muted);font-size:0.8rem;margin-top:10px;">
+      ✨ TinEye · Bing Visual Search · Yandex Images · Google Images · Google Text Search · EXIF Metadata · Local AI Model
+    </div>
+  </div>
+</body>
+</html>
