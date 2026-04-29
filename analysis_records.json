@@ -1,0 +1,357 @@
+{
+  "serial": 44,
+  "records": [
+    {
+      "serial_number": 1,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:01:41.485989Z"
+    },
+    {
+      "serial_number": 2,
+      "file_type": "document",
+      "file_name": "CDS_Combined_Defence_Services_Entrance_Examination_Solved_Papers_Chapterwise_Sectionwise_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:02:15.196054Z"
+    },
+    {
+      "serial_number": 3,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:03:19.521433Z"
+    },
+    {
+      "serial_number": 4,
+      "file_type": "document",
+      "file_name": "Pathfinder_CDS_Combined_Defence_Services_Entrance_Examination_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:04:22.927854Z"
+    },
+    {
+      "serial_number": 5,
+      "file_type": "image",
+      "file_name": "dhoni.png",
+      "ai_score": 77.93,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:05:32.291985Z"
+    },
+    {
+      "serial_number": 6,
+      "file_type": "document",
+      "file_name": "DRAFT-DAP-2026_0.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:05:45.795173Z"
+    },
+    {
+      "serial_number": 7,
+      "file_type": "document",
+      "file_name": "synthetic_media_research_summaries.docx",
+      "ai_score": 78.96,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:06:55.101080Z"
+    },
+    {
+      "serial_number": 8,
+      "file_type": "document",
+      "file_name": "JAINISM.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:07:46.216621Z"
+    },
+    {
+      "serial_number": 9,
+      "file_type": "document",
+      "file_name": "indian_and_physical_geography_3.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:08:16.123945Z"
+    },
+    {
+      "serial_number": 10,
+      "file_type": "document",
+      "file_name": "indian_and_physical_geography_3.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:11:10.295639Z"
+    },
+    {
+      "serial_number": 11,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:11:30.372358Z"
+    },
+    {
+      "serial_number": 12,
+      "file_type": "document",
+      "file_name": "SSB_Interview_The_Complete_Guide_Second_Edition_Dr._N._K._Natarajan.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:12:42.158311Z"
+    },
+    {
+      "serial_number": 13,
+      "file_type": "document",
+      "file_name": "AFCAT_Flying_technical_ground_duty_branch_2022_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:18:09.739594Z"
+    },
+    {
+      "serial_number": 14,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:19:18.486453Z"
+    },
+    {
+      "serial_number": 15,
+      "file_type": "document",
+      "file_name": "Pathfinder_CDS_Combined_Defence_Services_Entrance_Examination_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:20:04.469745Z"
+    },
+    {
+      "serial_number": 16,
+      "file_type": "document",
+      "file_name": "Bhakti_and_Sufi.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:26:15.587603Z"
+    },
+    {
+      "serial_number": 17,
+      "file_type": "video",
+      "file_name": "UP_Govt_launched_its_state_song_Jayati_Jay_Uttar_Pradesh_on_the_occasion_of_Uttar_Pradesh_Day..mp4",
+      "ai_score": 95.25,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:32:51.442936Z"
+    },
+    {
+      "serial_number": 18,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:37:09.330144Z"
+    },
+    {
+      "serial_number": 19,
+      "file_type": "video",
+      "file_name": "UP_Govt_launched_its_state_song_Jayati_Jay_Uttar_Pradesh_on_the_occasion_of_Uttar_Pradesh_Day..mp4",
+      "ai_score": 95.25,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:37:16.240839Z"
+    },
+    {
+      "serial_number": 20,
+      "file_type": "image",
+      "file_name": "Code_Generated_Image.png",
+      "ai_score": 36.39,
+      "ai_presence": "uncertain",
+      "timestamp": "2026-04-18T21:42:35.824842Z"
+    },
+    {
+      "serial_number": 21,
+      "file_type": "image",
+      "file_name": "images.webp",
+      "ai_score": 87.45,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:43:44.147069Z"
+    },
+    {
+      "serial_number": 22,
+      "file_type": "image",
+      "file_name": "Rakesh_sharma_1.jpg",
+      "ai_score": 58.25,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-18T21:50:49.456965Z"
+    },
+    {
+      "serial_number": 23,
+      "file_type": "image",
+      "file_name": "Gemini_Generated_Image_uul2pcuul2pcuul2.png",
+      "ai_score": 27.22,
+      "ai_presence": "uncertain",
+      "timestamp": "2026-04-19T06:58:47.405204Z"
+    },
+    {
+      "serial_number": 24,
+      "file_type": "image",
+      "file_name": "nishant_.jpeg",
+      "ai_score": 70.31,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:00:17.862297Z"
+    },
+    {
+      "serial_number": 25,
+      "file_type": "image",
+      "file_name": "Rakesh_sharma_1.jpg",
+      "ai_score": 58.25,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:02:42.471651Z"
+    },
+    {
+      "serial_number": 26,
+      "file_type": "document",
+      "file_name": "CDS_Combined_Defence_Services_Entrance_Examination_Solved_Papers_Chapterwise_Sectionwise_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:09:19.968643Z"
+    },
+    {
+      "serial_number": 27,
+      "file_type": "document",
+      "file_name": "CDS_Combined_Defence_Services_Entrance_Examination_Solved_Papers_Chapterwise_Sectionwise_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:10:20.278175Z"
+    },
+    {
+      "serial_number": 28,
+      "file_type": "document",
+      "file_name": "CDS_Combined_Defence_Services_Entrance_Examination_Solved_Papers_Chapterwise_Sectionwise_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:14:09.124055Z"
+    },
+    {
+      "serial_number": 29,
+      "file_type": "document",
+      "file_name": "CDS_Combined_Defence_Services_Entrance_Examination_Solved_Papers_Chapterwise_Sectionwise_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:14:21.661987Z"
+    },
+    {
+      "serial_number": 30,
+      "file_type": "document",
+      "file_name": "Pathfinder_CDS_Combined_Defence_Services_Entrance_Examination_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:14:37.767600Z"
+    },
+    {
+      "serial_number": 31,
+      "file_type": "document",
+      "file_name": "Pathfinder_CDS_Combined_Defence_Services_Entrance_Examination_Arihant_Experts_z-library.sk_1lib.sk_z-lib.sk.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:30:23.224568Z"
+    },
+    {
+      "serial_number": 32,
+      "file_type": "document",
+      "file_name": "Bhakti_and_Sufi.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-19T07:32:38.408888Z"
+    },
+    {
+      "serial_number": 33,
+      "file_type": "text",
+      "file_name": "Text Input",
+      "ai_score": 64.8,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:11:16.545577Z"
+    },
+    {
+      "serial_number": 34,
+      "file_type": "document",
+      "file_name": "Soldiers_Girl_Love_Story_of_a_Para_Commando_Pandey_Swapnil.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:16:47.518058Z"
+    },
+    {
+      "serial_number": 35,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:27:20.636534Z"
+    },
+    {
+      "serial_number": 36,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:28:03.570102Z"
+    },
+    {
+      "serial_number": 37,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:34:18.103880Z"
+    },
+    {
+      "serial_number": 38,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:41:51.941689Z"
+    },
+    {
+      "serial_number": 39,
+      "file_type": "document",
+      "file_name": "Soldiers_Girl_Love_Story_of_a_Para_Commando_Pandey_Swapnil.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:45:01.158497Z"
+    },
+    {
+      "serial_number": 40,
+      "file_type": "document",
+      "file_name": "Trajectory_Planning1.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T09:57:02.742963Z"
+    },
+    {
+      "serial_number": 41,
+      "file_type": "document",
+      "file_name": "Trajectory_Planning1.pdf",
+      "ai_score": 50.0,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T10:13:22.986691Z"
+    },
+    {
+      "serial_number": 42,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T10:13:52.967468Z"
+    },
+    {
+      "serial_number": 43,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T10:15:41.240021Z"
+    },
+    {
+      "serial_number": 44,
+      "file_type": "image",
+      "file_name": "Officer-like-qualities-10-qualities.webp",
+      "ai_score": 41.34,
+      "ai_presence": "artificial",
+      "timestamp": "2026-04-29T10:20:41.982601Z"
+    }
+  ]
+}
